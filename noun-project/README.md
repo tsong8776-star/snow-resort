@@ -51,10 +51,23 @@
 아이콘별로 제목과 태그를 복사하고, 완료 여부를 체크할 수 있어요.
 Noun Project는 Icon Set 화면에서 SVG를 **한 번에 최대 10개**까지 올릴 수 있어요(현재 계정 기준).
 
+## 6. 미리캔버스용 "새해·연말·연초" 세트 (`newyear_icons/`, `newyear_icons_png/`)
+AI 초안이에요. Figma에서 직접 다듬은 뒤, 미리캔버스 디자인허브에 **요소**로 올리고 **"AI 이미지 생성기로 만든 콘텐츠" 체크**를 해야 해요.
+템플릿에는 쓰면 안 돼요(디자인허브는 템플릿의 AI 사용을 금지해요).
+
+새해 달력, 자정 시계, 해돋이, 양띠(2027 정미년), 복주머니, 떡국, 불꽃놀이, 건배, 파티 폭죽, 모래시계, 새해 목표, 세뱃돈 봉투
+
+![newyear](preview_newyear.png)
+
+- 이름, 키워드, 직접 수정할 부분: `5_newyear_icons_metadata.csv`
+- PNG: 1000×1000, 투명 배경
+
 ## 스크립트
 ```bash
 python3 scripts/make_icons.py new_icons        # 식물 세트 다시 생성 (pip install shapely)
 python3 scripts/make_camping.py camping_icons  # 캠핑 세트 다시 생성
+python3 scripts/make_newyear.py newyear_icons  # 새해 세트 다시 생성
+node scripts/export_png.js newyear_icons newyear_icons_png 1000  # 투명 PNG 내보내기
 python3 scripts/build_upload_helper.py upload_helper.html
 node scripts/preview.js new_icons preview.png  # 미리보기 시트 (playwright)
 python3 scripts/check_svg.py new_icons         # 업로드 전 검사
