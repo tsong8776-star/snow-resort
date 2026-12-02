@@ -63,14 +63,18 @@ pattern = unary_union([ring(50, 68, 9, 2.2), box(40, 67, 60, 69.2), box(49, 58, 
 body5 = pouch.difference(pattern).difference(ring(50, 68, 12, 1.6))
 S("05_lucky_pouch", layer([unary_union([top, neck]), body5, tie, knot], 1.6))
 
-# 06 Tteokguk (rice cake soup)
-bowl = Polygon(qbez((10, 50), (14, 86), (50, 86)) + qbez((50, 86), (86, 86), (90, 50))[1:]).buffer(0)
-foot = box(36, 85, 64, 92).buffer(1)
-rim = ellipse(50, 50, 40, 6)
-slices = unary_union([affinity.rotate(ellipse(x, y, 7, 3.6), a, origin=(x, y)) for x, y, a in ((34, 49, -10), (50, 51, 8), (66, 49, -6), (42, 46, 20), (58, 46, -18))])
-steam = unary_union([LineString([(x, 36), (x - 4, 30), (x, 24), (x - 4, 18)]).buffer(2, cap_style=1) for x in (38, 50, 62)])
-soup = unary_union([bowl, rim]).difference(slices.buffer(1.3)).union(slices.intersection(unary_union([bowl, rim])))
-S("06_tteokguk", unary_union([soup, steam]).difference(box(0, 84.6, 100, 86)).union(foot.difference(box(0, 0, 100, 86))))
+# 06 Yutnori sticks
+def yut(cx, cy, rot, marked):
+    st = box(cx - 4, cy - 32, cx + 4, cy + 32).buffer(3, join_style=1)
+    if marked:  # flat side: three X marks
+        xs = unary_union([unary_union([LineString([(cx - 3, y - 3), (cx + 3, y + 3)]).buffer(1.1),
+                                       LineString([(cx - 3, y + 3), (cx + 3, y - 3)]).buffer(1.1)]) for y in (cy - 16, cy, cy + 16)])
+        st = st.difference(xs)
+    else:       # round side: a long highlight groove
+        st = st.difference(box(cx - 1, cy - 24, cx + 1, cy + 24).buffer(0.4))
+    return affinity.rotate(st, rot, origin=(cx, cy))
+sticks = [yut(22, 52, -10, True), yut(40, 48, -3, False), yut(60, 48, 3, True), yut(78, 52, 10, False)]
+S("06_yutnori", layer(sticks, 1.8))
 
 # 07 Fireworks
 burst = []
@@ -110,13 +114,17 @@ sand_top = glass10.intersection(box(0, 32, 100, 48))
 sand_bot = glass10.intersection(Polygon([(30, 84), (50, 66), (70, 84)]))
 S("10_countdown_hourglass", unary_union([frame, shell, sand_top, sand_bot, box(49.2, 48, 50.8, 70)]))
 
-# 11 New year goals (target + arrow)
-target = unary_union([ring(46, 54, 36, 7), ring(46, 54, 22, 7), Point(46, 54).buffer(8)])
-arrow = unary_union([stem([(46, 54), (82, 18)], 3.6), affinity.rotate(Polygon([(80, 12), (92, 12), (92, 16), (84, 16), (84, 24), (80, 24)]), 0, origin=(86, 18)),
-                     affinity.rotate(Polygon([(76, 16), (82, 10), (84, 12), (78, 18)]), 0)])
-fletch = unary_union([affinity.rotate(box(78, 8, 82, 18), 45, origin=(80, 14)), affinity.rotate(box(84, 14, 94, 18), 45, origin=(88, 16))])
-head11 = Polygon([(46, 54), (44, 44), (50, 48), (56, 50)])
-S("11_new_year_goals", layer([target, unary_union([stem([(48, 52), (82, 18)], 3.6), head11, fletch])], 1.8))
+# 11 Korean shield kite (bangpae-yeon)
+kite = box(22, 12, 78, 72).buffer(2, join_style=1)
+hole = Point(50, 40).buffer(9)
+frame11 = unary_union([LineString([(22, 12), (78, 72)]).buffer(1), LineString([(78, 12), (22, 72)]).buffer(1),
+                       LineString([(50, 12), (50, 72)]).buffer(1), LineString([(22, 26), (78, 26)]).buffer(1)])
+top_band = box(22, 12, 78, 20)
+kite = kite.difference(frame11).difference(hole).union(top_band.intersection(kite)).union(ring(50, 40, 11, 2))
+tails = unary_union([LineString([(x0, 72)] + [(x0 + 4 * math.sin(t / 2.2) * d, 72 + t * 3) for t in range(1, 8)]).buffer(1.8, cap_style=1)
+                     for x0, d in ((30, 1), (70, -1))])
+string = LineString([(50, 72), (60, 86), (82, 94)]).buffer(1.1, cap_style=1)
+S("11_shield_kite", unary_union([kite, tails, string]))
 
 # 12 New Year money envelope (sebaetdon)
 env = box(14, 26, 86, 84).buffer(3, join_style=1)
